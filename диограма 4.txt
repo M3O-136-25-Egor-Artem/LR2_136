@@ -1,0 +1,46 @@
+@startuml
+' Настройки для красивого отображения (прямые углы линий, цвета)
+skinparam linetype ortho
+skinparam roundcorner 5
+skinparam shadowing false
+
+skinparam entity {
+    BackgroundColor AliceBlue
+    BorderColor DarkBlue
+    HeaderBackgroundColor LightSkyBlue
+}
+
+' --- ТАБЛИЦА ПОЛЬЗОВАТЕЛЕЙ И ИХ ПРОГРЕССА ---
+entity "Пользователи (Users)" as users {
+  * id : INT <<PK>> (Уникальный номер)
+  --
+  * login : VARCHAR(50) (Логин)
+  * password : VARCHAR(50) (Пароль)
+  * character_name : VARCHAR(50) (Имя персонажа)
+  * scenario_stage : VARCHAR(100) (Этап сценария / Локация)
+}
+
+' --- ТАБЛИЦА ВСЕХ ДОСТУПНЫХ АРТЕФАКТОВ В ИГРЕ ---
+entity "Артефакты (Artifacts)" as artifacts {
+  * id : INT <<PK>> (Уникальный номер)
+  --
+  * name : VARCHAR(100) (Название артефакта)
+  description : TEXT (Описание - опционально)
+}
+
+' --- ПРОМЕЖУТОЧНАЯ ТАБЛИЦА: КОПИЛКА ИГРОКА ---
+' Реализует связь "Многие ко многим" между игроками и артефактами
+entity "Инвентарь (Inventory)" as inventory {
+  * user_id : INT <<FK>> (Ссылка на игрока)
+  * artifact_id : INT <<FK>> (Ссылка на артефакт)
+  --
+  obtained_at : DATETIME (Когда был получен)
+}
+
+' --- СВЯЗИ МЕЖДУ ТАБЛИЦАМИ ---
+' Один пользователь может иметь много записей в инвентаре
+users ||--o{ inventory : "владеет лутом"
+
+' Один артефакт может лежать в инвентаре у множества разных пользователей
+artifacts ||--o{ inventory : "находится в копилке"
+@enduml

@@ -1,0 +1,38 @@
+@startuml
+left to right direction
+skinparam componentStyle uml2
+
+' Настройка приятных цветов
+skinparam component {
+  BackgroundColor AliceBlue
+  BorderColor DarkBlue
+  ArrowColor MidnightBlue
+}
+skinparam database {
+  BackgroundColor LightYellow
+  BorderColor GoldenRod
+}
+
+' Интерфейс взаимодействия с пользователем
+() "Ввод/Вывод (Терминал)" as CLI
+
+' Группировка основных модулей игры
+package "Игровое приложение (Python)" {
+  component "Модуль Приключения\n[game1.py]" as GameEngine
+  component "Боевая система\n[battle1.py]" as BattleEngine
+}
+
+' Группировка файлов данных
+database "Хранилище данных (Файловая система)" {
+  [База пользователей\n(users.txt)] as UsersFile
+  [Сохранения игроков\n({login}.txt)] as SavesFile
+}
+
+' Связи между компонентами
+CLI - GameEngine : Взаимодействие\nс игроком
+
+GameEngine ..> BattleEngine : Импорт классов\n(Player, Boss, battle)
+
+GameEngine ..> UsersFile : Чтение\n(авторизация)
+GameEngine ..> SavesFile : Чтение/Запись\n(копилка артефактов)
+@enduml

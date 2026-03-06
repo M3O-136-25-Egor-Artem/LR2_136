@@ -1,0 +1,65 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam nodesep 10
+skinparam ranksep 20
+
+' Небольшие настройки стиля для опрятности
+skinparam usecase {
+    BackgroundColor AliceBlue
+    BorderColor DarkBlue
+    ArrowColor MidnightBlue
+}
+skinparam actorStyle awesome
+
+actor Игрок as Player
+actor Система as System << БД в текстовом файле >>
+
+rectangle "Приключение в лесу (Текстовая RPG)" {
+  
+  usecase "Авторизоваться" as UC_Login
+  usecase "Выбрать стартовый артефакт" as UC_Start
+  usecase "Выбрать направление" as UC_Choice
+  
+  usecase "Пройти локацию (Испытание)" as UC_Challenge
+  
+  usecase "Сыграть в 'Камень-ножницы-бумага'" as UC_RPS
+  usecase "Сыграть в 'Виселицу'" as UC_Hangman
+  usecase "Сразиться с Боссом" as UC_Battle
+  
+  usecase "Использовать магию/предметы" as UC_CombatActions
+  
+  usecase "Получить новый артефакт" as UC_Win
+  usecase "Потерять артефакт" as UC_Lose
+  
+  usecase "Сохранить прогресс" as UC_Save
+}
+
+' --- Основные действия игрока ---
+Player --> UC_Login
+Player --> UC_Start
+Player --> UC_Choice
+Player --> UC_Save
+
+' --- Роль системы (Система располагается справа) ---
+UC_Login <-- System
+UC_Save <-- System
+
+' --- Логика перекрестка ---
+UC_Choice --> UC_Challenge : инициирует
+
+' --- Наследование ---
+' Три конкретные локации являются частным случаем общего "Испытания"
+UC_RPS -up-|> UC_Challenge
+UC_Hangman -up-|> UC_Challenge
+UC_Battle -up-|> UC_Challenge
+
+' --- Включение (include) ---
+' Битва с боссом обязательно включает в себя боевую систему
+UC_Battle .down.> UC_CombatActions : <<include>>
+
+' --- Расширение (extend) ---
+' Награды и штрафы тянутся к общему "Испытанию", а не к каждой игре отдельно
+UC_Win .left.> UC_Challenge : <<extend>>\n(при победе)
+UC_Lose .left.> UC_Challenge : <<extend>>\n(при поражении)
+@enduml

@@ -1,0 +1,82 @@
+@startuml
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+
+class Effect {
+  + name: str
+  + duration: int
+  + dot: int
+  + expired: bool
+  + on_turn_start(target: Human): void
+  + modify_incoming(amount: int): int
+}
+
+class Item {
+  + name: str
+  + effect: Callable
+  + use(user: Human, target: Human): void
+}
+
+class Inventory {
+  + items: List[Item]
+  + add(item: Item): void
+  + use(name: str, user: Human, target: Human): bool
+}
+
+class Human {
+  - _hp: int
+  - _mp: int
+  - _strength: int
+  - _intelligence: int
+  + name: str
+  + max_hp: int
+  + max_mp: int
+  + hp: int
+  + mp: int
+  + is_alive: bool
+  + strength: int
+  + intelligence: int
+  + add_effect(effect: Effect): void
+  + clean_effects(): void
+  + start_turn(): void
+  + take_damage(amount: int, source: str): void
+  + heal(amount: int): void
+  + spend_mana(cost: int): bool
+  + attack(target: Human): void
+}
+
+class Phase1Strategy {
+  + act(boss: Boss, party: List[Human]): void
+}
+
+class Phase2Strategy {
+  + act(boss: Boss, party: List[Human]): void
+}
+
+class Boss {
+  + strategy: object
+  + update_strategy(): void
+  + attack(target: Human): void
+  + take_turn(party: List[Human]): void
+}
+
+class Player {
+  + power_strike(target: Human): void
+  + fireball(target: Human): void
+  + heal_ally(ally: Human): void
+}
+
+' Отношения наследования (Player и Boss наследуются от Human)
+Human <|-- Boss
+Human <|-- Player
+
+' Отношения композиции и агрегации
+Human "1" *-- "1" Inventory : композиция (инвентарь)
+Human "1" o-- "0..*" Effect : агрегация (эффекты)
+Inventory "1" o-- "0..*" Item : агрегация (предметы)
+
+' Отношения паттерна Стратегия
+Boss "1" *-- "1" Phase1Strategy : использует при HP > 50%
+Boss "1" *-- "1" Phase2Strategy : использует при HP <= 50%
+
+@enduml
